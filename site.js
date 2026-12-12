@@ -50,6 +50,7 @@ if (payload) {
 } else initialize();
 
 function initialize(){
+  if (find('.gallery')) setupGallery(find('.gallery'));
   const player = find('dialog');
   if (player) {
     const frame = player.querySelector('iframe');
@@ -100,4 +101,67 @@ async function setupVideo(video){
   };
   toggle.onclick = () => video.paused ? play() : video.pause();
   if(video.autoplay) play();
+}
+
+function setupGallery(gallery) {
+  const photos = gallery.querySelectorAll('img');
+  const controls = gallery.querySelector('.gallery-controls');
+  const [rotation, previous, next] = controls.querySelectorAll('button');
+  const count = controls.querySelector('span');
+  let index = 0;
+  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let visible = false;
+  let timer;
+
+  function move(step) {
+    photos[index].setAttribute('aria-hidden','true');
+    index = (index + step + photos.length) % photos.length;
+    photos[index].setAttribute('aria-hidden','false');
+    count.textContent = (index + 1) + ' / ' + photos.length;
+  }
+  function update() {
+    clearInterval(timer);
+    rotation.setAttribute('aria-label',playing ? 'Pause slideshow' : 'Play slideshow');
+    count.setAttribute('aria-live',playing ? 'off' : 'polite');
+    if (playing && visible && !document.hidden) timer = setInterval(()=>move(1),6000);
+  }
+  function navigate(step) {
+    playing = false;
+    update();
+    move(step);
+  }
+  previous.onclick = () => navigate(-1);
+  next.onclick = () => navigate(1);
+  rotation.onclick = () => { playing = !playing; update(); };
+  gallery.onkeydown = event => {
+    if (event.key === 'ArrowRight') navigate(1);
+    if (event.key === 'ArrowLeft') navigate(-1);
+  };
+  gallery.onfocusin = event => {
+    if (event.target.matches(':focus-visible') && !gallery.contains(event.relatedTarget)) {
+      playing = false;
+      update();
+    }
+  };
+  const track = gallery.querySelector('.photos');
+  let start;
+  track.onpointerdown = event => {
+    if (!event.isPrimary) return;
+    start = event.clientX;
+    track.setPointerCapture(event.pointerId);
+  };
+  track.onpointerup = event => {
+    if (!event.isPrimary || start == null) return;
+    const distance = event.clientX - start;
+    start = null;
+    if (Math.abs(distance)>45) navigate(distance<0 ? 1 : -1);
+  };
+  track.onpointercancel = () => { start = null; };
+  new IntersectionObserver(([entry])=>{
+    visible = entry.intersectionRatio >= 0.4;
+    update();
+  },{threshold:0.4}).observe(gallery);
+  document.addEventListener('visibilitychange',update);
+  controls.hidden = false;
+  update();
 }

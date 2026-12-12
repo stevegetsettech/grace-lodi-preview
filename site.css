@@ -160,3 +160,15 @@ dialog>div{display:flex;align-items:center;justify-content:space-between}
 dialog button{min-width:44px;min-height:44px}
 dialog h2{font-size:clamp(22px,3vw,34px)}
 dialog iframe{margin:14px 0}
+
+.gallery{position:relative}
+.photos{position:relative;aspect-ratio:1.22;touch-action:pan-y pinch-zoom}
+.photos img{position:absolute;inset:0;height:100%;object-position:center 38%;pointer-events:none}
+.photos img[aria-hidden=true]{opacity:0}
+.gallery-controls:not([hidden]){display:flex;align-items:center;position:absolute;bottom:14px;right:14px;background:#081e32e8;border-radius:24px;color:white;font-size:14px;font-weight:600}
+.gallery-controls button{width:44px;height:44px;border-radius:50%}
+.gallery-controls button:hover{color:var(--gold)}
+.gallery-controls svg{width:20px;height:20px}
+.gallery-controls button:nth-child(2) svg{transform:rotate(180deg)}
+.rotation[aria-label="Play slideshow"] svg:first-child,.rotation[aria-label="Pause slideshow"] svg:last-child{display:none}
+@media(prefers-reduced-motion:no-preference){.photos img{transition:opacity .65s ease}}
