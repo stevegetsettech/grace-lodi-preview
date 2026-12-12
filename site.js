@@ -94,10 +94,32 @@ function initialize(){
     }
   }
   const menu = find('.menu');
-  const close = () => menu.setAttribute('aria-expanded','false');
-  menu.onclick = () => menu.setAttribute('aria-expanded',menu.getAttribute('aria-expanded')!=='true');
-  find('nav').onclick = close;
-  document.addEventListener('keydown',e=>{if(e.key==='Escape') close();});
+  const about = find('.about-menu button');
+  const links = find('#about-links');
+  function toggleAbout(open) {
+    about.setAttribute('aria-expanded',String(open));
+    links.hidden = !open;
+  }
+  function close() {
+    toggleAbout(false);
+    menu.setAttribute('aria-expanded','false');
+  }
+  menu.onclick = () => menu.getAttribute('aria-expanded')==='true' ? close() : menu.setAttribute('aria-expanded','true');
+  about.onclick = () => toggleAbout(links.hidden);
+  document.addEventListener('click',event=>{
+    if (!event.target.closest('header') || event.target.closest('nav a')) close();
+    else if (!event.target.closest('.about-menu')) toggleAbout(false);
+  });
+  document.addEventListener('focusin',event=>{
+    if (!event.target.closest('header')) close();
+    else if (!event.target.closest('.about-menu')) toggleAbout(false);
+  });
+  document.addEventListener('keydown',event=>{
+    if (event.key!=='Escape') return;
+    if (!links.hidden) { toggleAbout(false); about.focus(); }
+    else if (menu.getAttribute('aria-expanded')==='true') { close(); menu.focus(); }
+  });
+  if (find('#connect')) setupConnect(find('#connect'));
   const form = find('#request');
   if(form) form.onsubmit = event=>{
     event.preventDefault();
@@ -214,4 +236,33 @@ function setupGallery(gallery) {
   },{threshold:0.4}).observe(gallery);
   document.addEventListener('visibilitychange',update);
   refresh();
+}
+
+function setupConnect(form) {
+  const {topic,reply,note,person} = form.elements;
+  const initial = new URLSearchParams(location.search).get('topic');
+  if ([...topic.options].some(item=>item.value===initial)) topic.value = initial;
+  const project = new URLSearchParams(location.search).get('project');
+  if (initial==='volunteer' && ['Blessing Bags','Lodi Access Center','Christmas Shoeboxes'].includes(project)) {
+    note.value = 'I’d like to help with '+project+'.';
+  }
+  const selected = () => topic.selectedOptions[0];
+  function update() {
+    reply.required = topic.value==='news';
+    find('#optional').hidden = reply.required;
+    note.required = ['prayer','other'].includes(topic.value);
+    find('#message-note').textContent = note.required ? '' : '(optional)';
+    find('#destination').textContent = 'Email to '+selected().dataset.to;
+  }
+  topic.onchange = update;
+  update();
+  form.onsubmit = event=>{
+    event.preventDefault();
+    if (note.required && !note.value.trim()) return note.focus();
+    const subject = selected().textContent;
+    const body = [topic.value==='news' ? 'Please add me to the church announcement list.' : subject,
+      note.value.trim(),person.value.trim(),reply.value.trim()].filter(Boolean).join('\n\n');
+    location.href = 'mailto:'+selected().dataset.to+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  };
+  form.querySelector('button').disabled = false;
 }
