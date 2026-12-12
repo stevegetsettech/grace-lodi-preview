@@ -1,0 +1,85 @@
+const find = selector => document.querySelector(selector);
+const payload = find('#payload');
+const bytes = text => Uint8Array.from(atob(text),c=>c.charCodeAt(0));
+let media = async path => path;
+
+if (payload) {
+  const {salt,iterations,base,html} = JSON.parse(payload.textContent);
+  const storageKey = base+'-'+salt;
+  const form = find('#unlock');
+  const error = find('[role=alert]');
+  const decrypt = (key,data) => crypto.subtle.decrypt(
+    {name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12)
+  );
+  async function unlock(raw) {
+    const key = await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+    const body = new TextDecoder().decode(await decrypt(key,bytes(html)));
+    media = async path => {
+      const response = await fetch(base+path+'.bin');
+      if (!response.ok) throw Error('Missing media');
+      const data = await decrypt(key,new Uint8Array(await response.arrayBuffer()));
+      return URL.createObjectURL(new Blob([data],{type:path.endsWith('.mp4')?'video/mp4':'image/jpeg'}));
+    };
+    sessionStorage.setItem(storageKey,btoa(String.fromCharCode(...raw)));
+    // Keep media requests local to the encrypted preview until decrypted.
+    document.body.innerHTML = body.replaceAll('src="/media/', 'data-src="/media/').replaceAll('poster="/media/', 'data-poster="/media/');
+    document.title = find('h1').textContent+' | Grace Lodi';
+    find('#lock').onclick = () => { sessionStorage.removeItem(storageKey); location.reload(); };
+    window.addEventListener('pageshow',e=>{
+      if(e.persisted && !sessionStorage.getItem(storageKey)) location.reload();
+    });
+    for(const img of document.querySelectorAll('[data-src]')) {
+      media(img.dataset.src).then(url=>img.src=url);
+    }
+    initialize();
+    if(location.hash) requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView());
+  }
+  form.onsubmit = async event=>{
+    event.preventDefault();
+    error.textContent = 'Opening…';
+    try {
+      const material = await crypto.subtle.importKey('raw',new TextEncoder().encode(find('input').value),'PBKDF2',false,['deriveBits']);
+      const raw = await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:bytes(salt),iterations},material,256);
+      await unlock(new Uint8Array(raw));
+    } catch {
+      error.textContent = 'Could not unlock. Check the password and allow session storage.';
+    }
+  };
+  const saved = sessionStorage.getItem(storageKey);
+  if(saved) unlock(bytes(saved)).catch(()=>sessionStorage.removeItem(storageKey));
+} else initialize();
+
+function initialize(){
+  const menu = find('.menu');
+  const close = () => menu.setAttribute('aria-expanded','false');
+  menu.onclick = () => menu.setAttribute('aria-expanded',menu.getAttribute('aria-expanded')!=='true');
+  find('nav').onclick = close;
+  document.addEventListener('keydown',e=>{if(e.key==='Escape') close();});
+  const form = find('#request');
+  if(form) form.onsubmit = event=>{
+    event.preventDefault();
+    const message = find('#message').value.trim();
+    if(!message) return find('#message').focus();
+    const body = [message,find('#name').value.trim()].filter(Boolean).join('\n\n');
+    location.href='mailto:prayerline@gracelodi.org?subject=Prayer%20request&body='+encodeURIComponent(body);
+  };
+  const video = find('video');
+  if(video) setupVideo(video);
+}
+
+async function setupVideo(video){
+  const toggle = find('.toggle');
+  const update = () => toggle.setAttribute('aria-label',video.paused?'Play video':'Pause video');
+  video.onplay = video.onpause = update;
+  if(video.dataset.poster) video.poster = await media(video.dataset.poster);
+  video.autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData;
+  const play = async () => {
+    if(!video.src) {
+      try { video.src = await media(video.dataset.video); }
+      catch { toggle.hidden=true; return; }
+    }
+    video.play().catch(update);
+  };
+  toggle.onclick = () => video.paused ? play() : video.pause();
+  if(video.autoplay) play();
+}
