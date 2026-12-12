@@ -50,6 +50,24 @@ if (payload) {
 } else initialize();
 
 function initialize(){
+  const player = find('dialog');
+  if (player) {
+    const frame = player.querySelector('iframe');
+    player.querySelector('button').onclick = () => player.close();
+    player.onclose = () => frame.removeAttribute('src');
+    for (const link of document.querySelectorAll('a[data-id]')) {
+      link.onclick = event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        frame.title = link.querySelector('h3')?.textContent || 'Sunday livestream';
+        find('#player-title').textContent = frame.title;
+        player.querySelector('a').href = link.href;
+        const id = link.dataset.id;
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + id + (id.includes('?') ? '&' : '?') + 'autoplay=1';
+        player.showModal();
+      };
+    }
+  }
   const menu = find('.menu');
   const close = () => menu.setAttribute('aria-expanded','false');
   menu.onclick = () => menu.setAttribute('aria-expanded',menu.getAttribute('aria-expanded')!=='true');

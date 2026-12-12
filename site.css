@@ -143,3 +143,20 @@ h2,.week h1{font-size:34px}
 .parking summary{display:flex;justify-content:space-between;align-items:center}
 .parking[open] svg{transform:rotate(180deg)}
 .parking img{aspect-ratio:16/9;margin-top:14px}
+
+.broadcast{background:linear-gradient(110deg,var(--navy),#254859);color:white;padding:clamp(42px,5vw,80px) 0}
+.broadcast .eyebrow{color:var(--gold)}
+.broadcast p{margin:18px 0 26px}
+.recording{display:block;text-decoration:none}
+.still{position:relative;margin-bottom:15px}
+.still img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:var(--navy)}
+.still svg{position:absolute;bottom:12px;left:12px;border-radius:50%;background:var(--navy);color:white;padding:13px;width:48px;height:48px;fill:currentColor}
+.recording:hover svg,.recording:focus-visible svg{background:var(--gold);color:var(--navy)}
+.recording time{font-size:14px;font-weight:700;color:var(--rust)}
+.recording h3{margin:4px 0 16px;overflow-wrap:anywhere}
+dialog{width:min(94%,900px);color:var(--navy);padding:20px;border:0;border-radius:12px}
+dialog::backdrop{background:#061625dd}
+dialog>div{display:flex;align-items:center;justify-content:space-between}
+dialog button{min-width:44px;min-height:44px}
+dialog h2{font-size:clamp(22px,3vw,34px)}
+dialog iframe{margin:14px 0}
