@@ -57,6 +57,23 @@ if (payload) {
 } else initialize();
 
 function initialize(){
+  const events = find('#happening-at-grace');
+  if (events) {
+    const localDate = new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Los_Angeles'});
+    function refreshEvents() {
+      const today = localDate.format(new Date());
+      for (const event of events.querySelectorAll('[data-through]')) {
+        if (event.dataset.through < today) event.remove();
+      }
+      if (!events.querySelector('[data-through]')) {
+        events.remove();
+        clearInterval(timer);
+      }
+    }
+    const timer = setInterval(refreshEvents,60000);
+    refreshEvents();
+    window.addEventListener('pageshow',refreshEvents);
+  }
   if (find('.gallery')) setupGallery(find('.gallery'));
   const player = find('dialog');
   if (player) {
