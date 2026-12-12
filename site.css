@@ -172,3 +172,14 @@ dialog iframe{margin:14px 0}
 .gallery-controls button:nth-child(2) svg{transform:rotate(180deg)}
 .rotation[aria-label="Play slideshow"] svg:first-child,.rotation[aria-label="Pause slideshow"] svg:last-child{display:none}
 @media(prefers-reduced-motion:no-preference){.photos img{transition:opacity .65s ease}}
+
+.elders figure img{aspect-ratio:1.12;object-position:center 36%}
+.roster>div{border-top:2px solid var(--gold);padding:16px 0}
+.roster dt{font:500 26px/1.3 var(--serif)}
+.roster dd{margin:5px 0 0}
+.timeline{list-style:none;padding:0;margin:40px 0}
+.timeline li{display:grid;grid-template-columns:clamp(170px,18vw,250px) minmax(0,68ch);padding:28px 0;border-top:1px solid #dfd7c9}
+.timeline span{font-weight:700;color:var(--rust)}
+.timeline h3{margin-top:0}
+.timeline p{margin:0}
+@media(max-width:700px){.timeline li{grid-template-columns:1fr;gap:10px}}
