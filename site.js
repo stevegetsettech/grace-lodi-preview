@@ -15,10 +15,15 @@ if (payload) {
     const key = await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
     const body = new TextDecoder().decode(await decrypt(key,bytes(html)));
     media = async path => {
-      const response = await fetch(base+path+'.bin');
-      if (!response.ok) throw Error('Missing media');
-      const data = await decrypt(key,new Uint8Array(await response.arrayBuffer()));
-      return URL.createObjectURL(new Blob([data],{type:path.endsWith('.mp4')?'video/mp4':'image/jpeg'}));
+      // Encrypted files from another deployment cannot be opened with this key.
+      const url = base+path+'.bin?v='+encodeURIComponent(salt);
+      async function load(source) {
+        const response = await fetch(source);
+        if (!response.ok) throw Error('Missing media');
+        const data = await decrypt(key,new Uint8Array(await response.arrayBuffer()));
+        return URL.createObjectURL(new Blob([data],{type:path.endsWith('.mp4')?'video/mp4':'image/jpeg'}));
+      }
+      return load(url).catch(()=>load(url+'&retry='+Date.now()));
     };
     sessionStorage.setItem(storageKey,btoa(String.fromCharCode(...raw)));
     // Keep media requests local to the encrypted preview until decrypted.
@@ -29,7 +34,9 @@ if (payload) {
       if(e.persisted && !sessionStorage.getItem(storageKey)) location.reload();
     });
     for(const img of document.querySelectorAll('[data-src]')) {
-      media(img.dataset.src).then(url=>img.src=url);
+      media(img.dataset.src).then(url=>img.src=url).catch(()=>{
+        img.dispatchEvent(new Event('error'));
+      });
     }
     initialize();
     if(location.hash) requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView());
@@ -108,22 +115,49 @@ function setupGallery(gallery) {
   const controls = gallery.querySelector('.gallery-controls');
   const [rotation, previous, next] = controls.querySelectorAll('button');
   const count = controls.querySelector('span');
-  let index = 0;
+  const loaded = () => [...photos].filter(photo=>photo.complete && photo.naturalWidth);
+  let current = photos[0];
+  let advanced = false;
   let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let visible = false;
   let timer;
 
   function move(step) {
-    photos[index].setAttribute('aria-hidden','true');
-    index = (index + step + photos.length) % photos.length;
-    photos[index].setAttribute('aria-hidden','false');
-    count.textContent = (index + 1) + ' / ' + photos.length;
+    const ready = loaded();
+    if (!ready.length) return;
+    if (step) advanced = true;
+    if (!advanced) current = ready[0];
+    const index = Math.max(0,ready.indexOf(current));
+    current = ready[(index + step + ready.length) % ready.length];
+    for (const photo of photos) photo.setAttribute('aria-hidden',photo !== current);
+    count.textContent = (ready.indexOf(current) + 1) + ' / ' + ready.length;
+  }
+  function refresh() {
+    const ready = loaded();
+    controls.hidden = ready.length < 2;
+    if (!ready.length && [...photos].every(photo=>photo.dataset.failed)) {
+      const link = document.createElement('a');
+      link.href = location.pathname+'?refresh='+Date.now()+'#who-we-are';
+      link.textContent = 'Reload photos';
+      link.className = 'btn';
+      gallery.replaceChildren(link);
+      playing = false;
+    }
+    move(0);
+    update();
+  }
+  for (const photo of photos) {
+    photo.addEventListener('load',refresh);
+    photo.addEventListener('error',()=>{
+      photo.dataset.failed = 'true';
+      refresh();
+    });
   }
   function update() {
     clearInterval(timer);
     rotation.setAttribute('aria-label',playing ? 'Pause slideshow' : 'Play slideshow');
     count.setAttribute('aria-live',playing ? 'off' : 'polite');
-    if (playing && visible && !document.hidden) timer = setInterval(()=>move(1),6000);
+    if (playing && visible && !controls.hidden && !document.hidden) timer = setInterval(()=>move(1),6000);
   }
   function navigate(step) {
     playing = false;
@@ -162,6 +196,5 @@ function setupGallery(gallery) {
     update();
   },{threshold:0.4}).observe(gallery);
   document.addEventListener('visibilitychange',update);
-  controls.hidden = false;
-  update();
+  refresh();
 }
