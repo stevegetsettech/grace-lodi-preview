@@ -91,20 +91,45 @@ function initialize(){
       const {left,right,top,bottom} = viewer.getBoundingClientRect();
       if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) viewer.close();
     };
-    for (const trigger of document.querySelectorAll('.clipping button')) {
-      trigger.onclick = () => {
-        const source = trigger.querySelector('img');
-        const link = trigger.closest('figure').querySelector('a');
-        const image = source.cloneNode();
-        image.loading = 'eager';
-        if (!image.hasAttribute('src')) source.addEventListener('load',()=>image.src=source.src,{once:true});
-        pane.replaceChildren(image);
-        viewer.querySelector('a').href = link.href;
-        viewer.showModal();
-        magnify(false);
-        pane.scrollTop = 0;
-      };
+    const triggers = [...document.querySelectorAll('.clipping button')];
+    const [previous,next] = viewer.querySelectorAll('.print-controls button');
+    let current = 0;
+    let start;
+    function show(index) {
+      start = null;
+      current = (index + triggers.length) % triggers.length;
+      const trigger = triggers[current];
+      const source = trigger.querySelector('img');
+      const link = trigger.closest('figure').querySelector('a');
+      const image = source.cloneNode();
+      image.loading = 'eager';
+      if (!image.hasAttribute('src')) source.addEventListener('load',()=>image.src=source.src,{once:true});
+      pane.replaceChildren(image);
+      viewer.querySelector('a').href = link.href;
+      viewer.querySelector('[role="status"]').textContent = (current+1)+' of '+triggers.length;
+      if (!viewer.open) viewer.showModal();
+      magnify(false);
+      pane.scrollTop = 0;
     }
+    triggers.forEach((trigger,index)=>trigger.onclick = () => show(index));
+    previous.onclick = () => show(current-1);
+    next.onclick = () => show(current+1);
+    viewer.onkeydown = event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      show(current + (event.key==='ArrowLeft' ? -1 : 1));
+    };
+    pane.onpointerdown = event => {
+      start = event.isPrimary && event.pointerType==='touch' && !pane.classList.contains('magnified') ? event : null;
+    };
+    pane.onpointercancel = () => start = null;
+    pane.onpointerup = event => {
+      if (!start || event.pointerId!==start.pointerId) return;
+      const dx = event.clientX-start.clientX;
+      const dy = event.clientY-start.clientY;
+      start = null;
+      if (Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.5) show(current + (dx<0 ? 1 : -1));
+    };
   }
   const player = find('#player-title')?.closest('dialog');
   if (player) {

@@ -288,12 +288,18 @@ nav{margin-left:auto;gap:var(--nav-gap);font-size:clamp(15px,1.1vw,17px)}
 .clipping button:hover img{border-color:var(--rust)}
 .clipping figcaption{font:inherit;color:inherit;margin:0}
 html:has(#clipping-viewer[open]){overflow:hidden}
-#clipping-viewer{width:min(96%,620px);max-width:96%;padding:0;max-height:94dvh}
+#clipping-viewer{width:min(96%,620px);max-width:96%;padding:0;height:min(94dvh,820px);max-height:94dvh}
 #clipping-viewer[open]{display:flex;flex-direction:column}
 #clipping-viewer>div{padding:6px 8px 6px 16px}
 #clipping-viewer h2{font-size:clamp(20px,4vw,27px)}
-#clipping-viewer .print-view{overflow:auto;overscroll-behavior:contain;margin:0 6px}
-.print-view img{display:block;width:100%;height:auto}
+#clipping-viewer .print-view{display:flex;flex-direction:column;flex:1;overflow:auto;overscroll-behavior:contain;margin:0 6px;background:var(--cream)}
+.print-view:not(.magnified){touch-action:pan-y pinch-zoom}
+#clipping-viewer .print-controls{padding:8px 16px 0;font-weight:700;font-variant-numeric:tabular-nums}
+.print-controls button{background:var(--navy);color:white;border-radius:50%}
+.print-controls button:hover{background:var(--rust)}
+.print-controls button:first-child svg{transform:rotate(90deg)}
+.print-controls button:last-child svg{transform:rotate(-90deg)}
+.print-view img{flex:none;margin-block:auto;display:block;width:100%;height:auto}
 .print-view.magnified img{width:175%;max-width:none}
 .zoom-print{margin-left:auto;font-weight:700;font-size:15px;color:var(--rust);white-space:nowrap;padding-inline:5px}
 #clipping-viewer a{padding:12px;text-align:center}
