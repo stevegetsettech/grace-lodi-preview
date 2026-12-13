@@ -281,8 +281,10 @@ nav{margin-left:auto;gap:var(--nav-gap);font-size:clamp(15px,1.1vw,17px)}
 .clippings article{display:flex;flex-direction:column;border-top:3px double var(--rust);padding-top:20px}
 .clippings time{font-weight:700;color:var(--rust);font-size:15px}
 .clippings h3{margin:10px 0 0}
-.clippings p{margin-bottom:auto;padding-bottom:16px}
-.clippings a{padding-block:8px}
+.clipping{display:block;width:min(100%,330px);margin:12px auto 0;text-align:center;line-height:1.45}
+.clipping + .clipping{margin-top:28px}
+.clipping img{display:block;width:100%;height:auto;background:white;padding:8px;border:1px solid #dad4c9;box-shadow:0 4px 12px #10283d14;margin-bottom:10px}
+.clipping:hover img{border-color:var(--rust)}
 #grace-in-the-news + .history-feature{border-top:1px solid #dcd5c9}
 @media(max-width:900px){
   .clippings{grid-template-columns:1fr;gap:30px}
