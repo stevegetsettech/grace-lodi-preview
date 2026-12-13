@@ -28,7 +28,7 @@ nav a:hover:after,nav a[aria-current]:after{transform:scaleX(1)}
 .btn{padding:16px 23px;background:var(--gold);color:var(--deep);border-radius:7px;border:1px solid transparent;transition:background .2s,color .2s}
 .btn:hover{background:#ffd69a}
 .btn svg,.simple svg,.strip span svg{width:20px;height:20px;stroke-width:2}
-.give{padding:12px 25px}
+.give{padding:12px 25px;margin-left:var(--nav-gap)}
 .outline{background:#0c213645;border-color:#ffffffc9;color:white}
 .outline:hover{background:white;color:var(--navy)}
 .line{border-color:var(--navy);background:none}
@@ -196,7 +196,8 @@ dialog iframe{margin:14px 0}
 }
 
 /* Main navigation and the About Grace disclosure */
-nav{gap:clamp(16px,1.75vw,30px);font-size:clamp(15px,1.1vw,17px)}
+.bar{--nav-gap:clamp(16px,1.75vw,30px)}
+nav{margin-left:auto;gap:var(--nav-gap);font-size:clamp(15px,1.1vw,17px)}
 .about-menu{position:relative}
 .about-menu button{display:flex;align-items:center;gap:5px;font-weight:inherit}
 .about-menu svg{width:16px;height:16px}
@@ -213,7 +214,8 @@ nav{gap:clamp(16px,1.75vw,30px);font-size:clamp(15px,1.1vw,17px)}
   nav>a,.about-menu button{padding-block:10px}
   nav a:not(.btn):after{display:none}
   nav a[aria-current]{color:var(--gold)}
-  nav .give{margin-top:10px}
+  .bar .give{margin-left:auto;margin-right:8px;padding:11px 16px;gap:7px}
+  .menu{order:1;flex:none}
   #about-links{position:static;width:100%;padding:4px 12px;box-shadow:none}
   #about-links a{color:var(--navy);padding:7px 10px}
 }
@@ -266,4 +268,22 @@ nav{gap:clamp(16px,1.75vw,30px);font-size:clamp(15px,1.1vw,17px)}
   .album img{height:auto;aspect-ratio:3/4}
   .album figure:nth-child(2) img{aspect-ratio:4/3}
   .timeline li{padding-left:21px}
+}
+
+@media(max-width:390px){
+  .bar{width:94%}
+  .bar .brand{font-size:25px;gap:5px}
+  .bar .brand svg{width:34px}
+  .bar .brand small{font-size:6.3px}
+  .bar .give{padding-inline:10px;margin-right:3px}
+}
+.clippings{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;margin-top:34px}
+.clippings article{display:flex;flex-direction:column;border-top:3px double var(--rust);padding-top:20px}
+.clippings time{font-weight:700;color:var(--rust);font-size:15px}
+.clippings h3{margin:10px 0 0}
+.clippings p{margin-bottom:auto;padding-bottom:16px}
+.clippings a{padding-block:8px}
+#grace-in-the-news + .history-feature{border-top:1px solid #dcd5c9}
+@media(max-width:900px){
+  .clippings{grid-template-columns:1fr;gap:30px}
 }
