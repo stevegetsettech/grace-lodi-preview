@@ -75,7 +75,38 @@ function initialize(){
     window.addEventListener('pageshow',refreshEvents);
   }
   if (find('.gallery')) setupGallery(find('.gallery'));
-  const player = find('dialog');
+  const viewer = find('#clipping-viewer');
+  if (viewer) {
+    const pane = viewer.querySelector('.print-view');
+    const zoom = viewer.querySelector('.zoom-print');
+    function magnify(enabled) {
+      pane.classList.toggle('magnified',enabled);
+      zoom.textContent = enabled ? 'Fit width' : 'Zoom in';
+      pane.scrollLeft = 0;
+    }
+    zoom.onclick = () => magnify(!pane.classList.contains('magnified'));
+    viewer.querySelector('[autofocus]').onclick = () => viewer.close();
+    viewer.onclick = event => {
+      if (event.target !== viewer) return;
+      const {left,right,top,bottom} = viewer.getBoundingClientRect();
+      if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) viewer.close();
+    };
+    for (const trigger of document.querySelectorAll('.clipping button')) {
+      trigger.onclick = () => {
+        const source = trigger.querySelector('img');
+        const link = trigger.closest('figure').querySelector('a');
+        const image = source.cloneNode();
+        image.loading = 'eager';
+        if (!image.hasAttribute('src')) source.addEventListener('load',()=>image.src=source.src,{once:true});
+        pane.replaceChildren(image);
+        viewer.querySelector('a').href = link.href;
+        viewer.showModal();
+        magnify(false);
+        pane.scrollTop = 0;
+      };
+    }
+  }
+  const player = find('#player-title')?.closest('dialog');
   if (player) {
     const frame = player.querySelector('iframe');
     player.querySelector('button').onclick = () => player.close();

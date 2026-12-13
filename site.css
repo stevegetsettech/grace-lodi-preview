@@ -284,7 +284,19 @@ nav{margin-left:auto;gap:var(--nav-gap);font-size:clamp(15px,1.1vw,17px)}
 .clipping{display:block;width:min(100%,330px);margin:12px auto 0;text-align:center;line-height:1.45}
 .clipping + .clipping{margin-top:28px}
 .clipping img{display:block;width:100%;height:auto;background:white;padding:8px;border:1px solid #dad4c9;box-shadow:0 4px 12px #10283d14;margin-bottom:10px}
-.clipping:hover img{border-color:var(--rust)}
+.clipping button{display:block;width:100%;cursor:zoom-in}
+.clipping button:hover img{border-color:var(--rust)}
+.clipping figcaption{font:inherit;color:inherit;margin:0}
+html:has(#clipping-viewer[open]){overflow:hidden}
+#clipping-viewer{width:min(96%,620px);max-width:96%;padding:0;max-height:94dvh}
+#clipping-viewer[open]{display:flex;flex-direction:column}
+#clipping-viewer>div{padding:6px 8px 6px 16px}
+#clipping-viewer h2{font-size:clamp(20px,4vw,27px)}
+#clipping-viewer .print-view{overflow:auto;overscroll-behavior:contain;margin:0 6px}
+.print-view img{display:block;width:100%;height:auto}
+.print-view.magnified img{width:175%;max-width:none}
+.zoom-print{margin-left:auto;font-weight:700;font-size:15px;color:var(--rust);white-space:nowrap;padding-inline:5px}
+#clipping-viewer a{padding:12px;text-align:center}
 #grace-in-the-news + .history-feature{border-top:1px solid #dcd5c9}
 @media(max-width:900px){
   .clippings{grid-template-columns:1fr;gap:30px}
